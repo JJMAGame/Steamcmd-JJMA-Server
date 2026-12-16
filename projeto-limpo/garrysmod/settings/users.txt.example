@@ -1,0 +1,14 @@
+// Copie para garrysmod\settings\users.txt e troque os exemplos pelos admins reais.
+// O SteamID pode ser visto com o comando "status" no console do servidor.
+"Users"
+{
+	"superadmin"
+	{
+		"SEU_NOME_SUPERADMIN"		"STEAM_0:X:XXXXXXX"
+	}
+
+	"admin"
+	{
+		"NOME_DO_ADMIN"		"STEAM_0:Y:YYYYYYY"
+	}
+}

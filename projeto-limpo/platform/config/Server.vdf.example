@@ -1,0 +1,14 @@
+// Copie para platform\config\Server.vdf e troque TROCAR_SENHA_RCON.
+"Server"
+{
+	"MaxPlayers"		"8"
+	"RconPassword"		"TROCAR_SENHA_RCON"
+	"ServerName"		"Moriya Nightmare Playtest"
+	"MOD"		"garrysmod"
+	"Map"		"has_brutalism1"
+	"Secure"		"1"
+	"Network"		"0"
+	"Port"		"27015"
+	"Gamemode"		"teraphobia"
+	"WorkshopCollectionID"		"3856406780"
+}

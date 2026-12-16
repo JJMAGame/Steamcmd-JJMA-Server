@@ -1,0 +1,6 @@
+// Copie para garrysmod\cfg\server.cfg e troque os valores marcados.
+hostname "Moriya Nightmare Playtest"
+sv_password "TROCAR_SENHA_DO_SERVIDOR"
+rcon_password "TROCAR_SENHA_RCON"
+hide_server 1
+sv_lan 0
