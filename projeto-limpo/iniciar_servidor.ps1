@@ -6,7 +6,7 @@ $scriptDir = $PSScriptRoot
 
 $form = New-Object System.Windows.Forms.Form
 $form.Text = "Garry's Mod - Playtest"
-$form.ClientSize = New-Object System.Drawing.Size(420, 230)
+$form.ClientSize = New-Object System.Drawing.Size(420, 280)
 $form.StartPosition = 'CenterScreen'
 $form.FormBorderStyle = 'FixedDialog'
 $form.MaximizeBox = $false
@@ -46,10 +46,17 @@ $btnDownload.Location = New-Object System.Drawing.Point(20, 130)
 $btnDownload.DialogResult = [System.Windows.Forms.DialogResult]::Abort
 $form.Controls.Add($btnDownload)
 
+$btnMods = New-Object System.Windows.Forms.Button
+$btnMods.Text = "Mods do servidor (lista de addons)"
+$btnMods.Size = New-Object System.Drawing.Size(380, 40)
+$btnMods.Location = New-Object System.Drawing.Point(20, 175)
+$btnMods.DialogResult = [System.Windows.Forms.DialogResult]::Retry
+$form.Controls.Add($btnMods)
+
 $btnCancel = New-Object System.Windows.Forms.Button
 $btnCancel.Text = "Cancelar"
 $btnCancel.Size = New-Object System.Drawing.Size(100, 30)
-$btnCancel.Location = New-Object System.Drawing.Point(160, 180)
+$btnCancel.Location = New-Object System.Drawing.Point(160, 230)
 $btnCancel.DialogResult = [System.Windows.Forms.DialogResult]::Cancel
 $form.Controls.Add($btnCancel)
 
@@ -67,6 +74,9 @@ elseif ($result -eq [System.Windows.Forms.DialogResult]::No) {
 }
 elseif ($result -eq [System.Windows.Forms.DialogResult]::Abort) {
     $file = Join-Path $scriptDir 'baixar_addons.bat'
+}
+elseif ($result -eq [System.Windows.Forms.DialogResult]::Retry) {
+    $file = Join-Path $scriptDir 'mods_do_servidor.bat'
 }
 
 if ($file) {
