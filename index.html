@@ -235,6 +235,30 @@
     .link-card.is-external .cta::after { content: "\2197"; }
     .link-card:hover .cta::after { transform: translate(2px, -2px); }
 
+    /* Contorno arco-íris (card.rainbows) */
+    .link-card.rainbow { position: relative; border-color: transparent; }
+    .link-card.rainbow:hover { border-color: transparent; }
+    .link-card.rainbow::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      padding: 2px;
+      border-radius: inherit;
+      background: conic-gradient(from 0deg, #ff5d73, #ffb347, #ffee58, #58f29a, #52c8ff, #a17bff, #ff6ad5, #ff5d73);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      filter: hue-rotate(0deg) drop-shadow(0 0 4px rgba(255, 255, 255, 0.16));
+      animation: rainbow-cycle 7s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes rainbow-cycle {
+      from { filter: hue-rotate(0deg) drop-shadow(0 0 4px rgba(255, 255, 255, 0.16)); }
+      to { filter: hue-rotate(360deg) drop-shadow(0 0 4px rgba(255, 255, 255, 0.16)); }
+    }
+
     /* Carregamento / erro */
     .status-box { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 260px; padding: 12px 0; justify-content: center; text-align: center; }
     .status-title { margin: 0; color: var(--text); font-size: 1.15rem; font-weight: 700; letter-spacing: -0.015em; }
@@ -263,6 +287,7 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+      .link-card.rainbow::before { animation: none !important; filter: none; }
     }
   </style>
 </head>
@@ -271,14 +296,14 @@
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="index.html" aria-label="Steamcmd JJMA Server — início">
-        <span class="brand-mark" aria-hidden="true">JJ</span>
-        <span>Steamcmd <strong>JJMA</strong> Server</span>
+      <a class="brand" href="index.html" aria-label="Moriya Nightmare Project — início">
+        <span class="brand-mark" aria-hidden="true">:D</span>
+        <span>Moriya <strong>Nightmare</strong> Project</span>
       </a>
       <nav class="nav" aria-label="Navegação principal">
         <a href="https://github.com/JJMAGame/Steamcmd-JJMA-Server/tree/main/projeto-limpo" target="_blank" rel="noopener noreferrer">Recursos</a>
         <a href="https://github.com/JJMAGame/Steamcmd-JJMA-Server/commits/main/" target="_blank" rel="noopener noreferrer">Atualizações</a>
-        <a href="https://github.com/JJMAGame/Steamcmd-JJMA-Server/blob/main/projeto-limpo/README.md" target="_blank" rel="noopener noreferrer">Instalação</a>
+        <a href="https://github.com/JJMAGame/Steamcmd-JJMA-Server/blob/main/README.md" target="_blank" rel="noopener noreferrer">Instalação</a>
         <a class="nav-gh" href="https://github.com/JJMAGame/Steamcmd-JJMA-Server" target="_blank" rel="noopener noreferrer">
           GitHub
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
@@ -395,6 +420,8 @@
             const link = document.createElement('a');
             link.className = 'link-card';
             link.href = card.href.trim();
+
+            if (card.rainbows === true) link.classList.add('rainbow');
 
             const external = card.external === true || /^https?:\/\//i.test(card.href.trim());
             if (external) {

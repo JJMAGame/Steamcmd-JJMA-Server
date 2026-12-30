@@ -43,7 +43,7 @@ O caminho de instalação pode ser outro; os scripts usam caminhos relativos à 
 ## Instalação
 
 1. Instale o servidor dedicado (comando acima).
-2. Copie os arquivos desta pasta para a raiz da instalação, preservando a estrutura.
+2. Copie os arquivos da pasta `projeto-limpo` para a raiz da instalação, preservando a estrutura.
 3. Renomeie os modelos e preencha os valores:
    - `garrysmod\cfg\server.cfg.example` → `garrysmod\cfg\server.cfg`
    - `platform\config\Server.vdf.example` → `platform\config\Server.vdf`
@@ -143,7 +143,8 @@ Para testar localmente, use a extensão **Live Server** do VS Code (botão direi
   - `align`: `"left"` (padrão), `"center"` ou `"right"`.
   - `color`: cor do texto; aceita cores CSS como `#a9c8b5`, `rgb(170, 200, 190)` ou `hsl(...)`.
   - `glow`: `true` liga o brilho de neon; `false` desliga. **`glowColor`** define a cor do brilho (opcional).
-- **`welcome.cards`**: os cartões abaixo do texto (`index.html` e GitHub). Campos: `eyebrow` (rótulo pequeno), `title`, `description` (aceita Markdown inline, como **negrito** e links), `label` (texto do convite) e `href`. `href` pode ser um caminho relativo (como `index.html`) ou um endereço HTTPS. Use `"external": true` ou um `href` começando com `https://` para abrir em outra aba.
+- **`welcome.cards`**: os cartões abaixo do texto. Campos: `eyebrow` (rótulo pequeno), `title`, `description` (aceita Markdown inline, como **negrito** e links), `label` (texto do convite), `href`, `external` (opcional) e `rainbows` (opcional). `href` pode ser um caminho relativo (como `index.html`) ou um endereço HTTPS. Use `"external": true` ou um `href` começando com `https://` para abrir em outra aba.
+- **`rainbows` é individual de cada cartão**: `true` liga a borda arco-íris animada só naquele cartão; `false` ou ausente desliga. Não existe chave global — adicione `rainbows` dentro de cada objeto de `welcome.cards`. Com "reduzir movimento" ativo no sistema, a borda fica arco-íris mas sem animação.
 
 Exemplo de bloco:
 

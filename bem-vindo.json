@@ -1,5 +1,5 @@
 {
-  "_ajuda": "Edite estes textos para mudar a página. Em 'blocks': markdown aceita títulos, negrito, itálico, riscado, links, imagens, listas, citações, código e linha horizontal; align = left | center | right; color e glowColor aceitam cores CSS; glow = true | false. Em 'cards': altere eyebrow, title, description, label e href. Salve em UTF-8.",
+  "_ajuda": "Edite estes textos para mudar a página. Em 'blocks': markdown aceita títulos, negrito, itálico, riscado, links, imagens, listas, citações, código e linha horizontal; align = left | center | right; color e glowColor aceitam cores CSS; glow = true | false. Em 'cards', o campo rainbows de cada cartão: true liga a borda arco-íris só nele; false ou ausente desliga. Em 'cards': altere eyebrow, title, description, label, href e external. Salve em UTF-8.",
   "pageTitle": "Evento Moriya Nightmare",
   "metaDescription": "Página do Evento Moriya Nightmare. O projeto do painel e as configurações do GMod ficam no GitHub.",
   "welcome": {
@@ -13,7 +13,7 @@
         "glowColor": "#42e287"
       },
       {
-        "markdown": "Esta é a página do **Evento Moriya Nightmare**. Por aqui você acompanha o evento; o projeto do painel e as configurações do GMod ficam no **GitHub**.",
+        "markdown": "Esta é a página do **Evento Moriya Nightmare**. Por aqui você acompanha o evento; o projeto do painel e as configurações do Garry's Mod ficam no **GitHub**.",
         "align": "center",
         "color": "#a9c8b5",
         "glow": false,
@@ -27,14 +27,16 @@
         "description": "Aqui onde voce pode baixar o conteúdo necessário para jogar no evento Moriya Nightmare.",
         "label": "Abrir a Coleção na Steam Workshop",
         "href": "https://steamcommunity.com/sharedfiles/filedetails/?id=3856406780",
-        "external": true
+        "external": true,
+        "rainbows": true
       },
       {
         "eyebrow": "index.html",
         "title": "Evento \"Moriya Nightmare\"",
-        "description": "A página do evento: acompanhe as informações e novidades por aqui.",
+        "description": "A página do evento: acompanhe as informações e novidades por aqui. (Esse botão vai para o lugar nenhuma)",
         "label": "Abrir página do evento",
-        "href": "index.html"
+        "href": "index.html",
+        "rainbows": false
       },
       {
         "eyebrow": "GitHub",
@@ -42,7 +44,8 @@
         "description": "O projeto do painel e as configurações do GMod ficam disponíveis diretamente no GitHub.",
         "label": "Abrir no GitHub",
         "href": "https://github.com/JJMAGame/Steamcmd-JJMA-Server",
-        "external": true
+        "external": true,
+        "rainbows": false
       },
       {
         "eyebrow": "Moral",
@@ -50,7 +53,8 @@
         "description": "Existe outros projetos que eu (JJMAGame) Ando fazendo, e você pode acompanhar pelo meu canal do youtube.",
         "label": "Abrir no YouTube",
         "href": "https://youtube.com/jjmagame",
-        "external": true
+        "external": true,
+        "rainbows": false
       }
     ]
   }
