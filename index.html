@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evento Moriya Nightmare</title>
+  <meta name="description" content="Página do Evento Moriya Nightmare. O projeto do painel e as configurações do GMod ficam no GitHub.">
+  <meta name="theme-color" content="#040906">
+  <meta property="og:title" content="Evento Moriya Nightmare">
+  <meta property="og:description" content="Página do Evento Moriya Nightmare. O projeto do painel e as configurações do GMod ficam no GitHub.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306130c'/%3E%3Cpath d='M18 44V20h9l5 12 5-12h9v24h-7V31l-5 11h-4l-5-11v13z' fill='%2348e58c'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #040906;
+      --bg-soft: #07110b;
+      --panel: #0a1710;
+      --panel-2: #0d1e15;
+      --line: rgba(114, 255, 173, 0.13);
+      --line-strong: rgba(114, 255, 173, 0.25);
+      --text: #e7f6ec;
+      --muted: #a3beae;
+      --soft: #789687;
+      --green: #48e58c;
+      --green-bright: #8affb8;
+      --green-dark: #169a52;
+      --ink: #04130a;
+      --mono: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      background:
+        radial-gradient(1000px 580px at 50% -10%, rgba(54, 222, 128, 0.19), transparent 64%),
+        radial-gradient(820px 560px at 102% 102%, rgba(22, 138, 77, 0.10), transparent 65%),
+        linear-gradient(180deg, #040906 0%, #020604 100%);
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.42;
+      background-image: radial-gradient(rgba(130, 255, 178, 0.10) 0.8px, transparent 0.8px);
+      background-size: 28px 28px;
+      -webkit-mask-image: radial-gradient(ellipse 82% 70% at 50% 34%, #000 12%, transparent 76%);
+      mask-image: radial-gradient(ellipse 82% 70% at 50% 34%, #000 12%, transparent 76%);
+    }
+    ::selection { background: rgba(72, 229, 140, 0.3); color: #fff; }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 6px; }
+    img, svg { display: block; max-width: 100%; }
+    code { font-family: var(--mono); font-size: 0.86em; }
+
+    .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+    .skip-link {
+      position: fixed; top: 10px; left: 10px; z-index: 100;
+      padding: 10px 16px; border-radius: 8px;
+      background: var(--green); color: var(--ink); font-weight: 750;
+      transform: translateY(-160%); transition: transform 0.18s ease;
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    /* Cabeçalho */
+    .site-header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(4, 9, 6, 0.8);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .header-inner {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      flex: none;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .brand-mark {
+      display: grid; place-items: center;
+      width: 36px; height: 36px; border-radius: 11px;
+      background: linear-gradient(135deg, #a2ffc7, #39e681 55%, #158b4c);
+      color: #03130a; font: 800 12px/1 var(--mono); letter-spacing: 0.02em;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 24px rgba(72, 229, 140, 0.24);
+    }
+    .brand strong { color: var(--green); }
+    .nav { display: flex; align-items: center; gap: 26px; color: var(--muted); font-size: 0.9rem; }
+    .nav > a:not(.nav-gh) { transition: color 0.16s ease; }
+    .nav > a:not(.nav-gh):hover { color: var(--green-bright); }
+    .nav-gh {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: rgba(72, 229, 140, 0.035);
+      color: var(--text);
+      font-size: 0.83rem;
+      font-weight: 650;
+      transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+    .nav-gh:hover {
+      border-color: rgba(72, 229, 140, 0.55);
+      background: rgba(72, 229, 140, 0.08);
+      color: var(--green-bright);
+      box-shadow: 0 0 24px rgba(72, 229, 140, 0.10);
+    }
+    .nav-gh svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Container de boas-vindas */
+    main { position: relative; z-index: 1; flex: 1; display: flex; align-items: center; justify-content: center; padding: clamp(40px, 6vw, 78px) 24px; }
+    .welcome { width: min(980px, 100%); }
+    .welcome-card {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(30px, 5vw, 58px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: linear-gradient(155deg, rgba(13, 33, 22, 0.93), rgba(5, 13, 9, 0.97));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 28px 80px rgba(0, 0, 0, 0.55), 0 0 90px rgba(40, 203, 113, 0.08);
+    }
+    .welcome-card::before {
+      content: "";
+      position: absolute; top: 0; left: 12%; right: 12%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(139, 255, 184, 0.82), transparent);
+    }
+    .welcome-card::after {
+      content: "";
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(620px 250px at 50% 0%, rgba(72, 229, 140, 0.09), transparent 70%);
+    }
+    .welcome-inner { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 21px; }
+    .welcome-kicker {
+      display: flex; align-items: center; justify-content: center; gap: 11px;
+      margin: 0;
+      color: var(--green);
+      font: 700 0.7rem/1.4 var(--mono);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    .welcome-kicker::before, .welcome-kicker::after { content: ""; width: 27px; height: 1px; flex: none; background: currentColor; opacity: 0.5; }
+    .loading-line { margin: 0; padding: 46px 0; color: var(--muted); font: 0.8rem/1.6 var(--mono); letter-spacing: 0.04em; text-align: center; }
+
+    /* Conteúdo Markdown */
+    .md-block { position: relative; color: var(--block-color, var(--text)); text-align: left; }
+    .md-block[data-align="center"] { text-align: center; }
+    .md-block[data-align="right"] { text-align: right; }
+    .md-block > :first-child { margin-top: 0; }
+    .md-block > :last-child { margin-bottom: 0; }
+    .md-block h1 { margin: 0 0 0.16em; font-size: clamp(2.6rem, 6.6vw, 4.8rem); font-weight: 820; line-height: 0.99; letter-spacing: -0.052em; color: inherit; }
+    .md-block h2 { margin: 0.7em 0 0.3em; font-size: clamp(1.65rem, 3.3vw, 2.35rem); font-weight: 780; line-height: 1.1; letter-spacing: -0.035em; color: inherit; }
+    .md-block h3 { margin: 0.8em 0 0.3em; font-size: 1.37rem; font-weight: 750; line-height: 1.25; letter-spacing: -0.02em; color: inherit; }
+    .md-block h4, .md-block h5, .md-block h6 { margin: 0.9em 0 0.3em; font-weight: 700; line-height: 1.3; color: inherit; }
+    .md-block p { margin: 0.55em 0; font-size: clamp(1rem, 1.5vw, 1.12rem); line-height: 1.7; }
+    .md-block strong { color: #f4fff8; font-weight: 700; }
+    .md-block em { font-style: italic; }
+    .md-block del { opacity: 0.7; }
+    .md-block a { color: var(--green-bright); text-decoration: underline; text-decoration-color: rgba(138, 255, 184, 0.38); text-underline-offset: 3px; transition: color 0.16s ease; }
+    .md-block a:hover { color: #baffd3; }
+    .md-block ul, .md-block ol { margin: 0.65em 0; padding-left: 1.4em; }
+    .md-block[data-align="center"] ul, .md-block[data-align="center"] ol { display: inline-block; text-align: left; margin-left: auto; margin-right: auto; }
+    .md-block[data-align="right"] ul, .md-block[data-align="right"] ol { display: inline-block; text-align: left; margin-left: auto; }
+    .md-block li { margin: 0.28em 0; font-size: clamp(0.96rem, 1.35vw, 1.06rem); line-height: 1.65; }
+    .md-block li::marker { color: var(--green); font-weight: 700; }
+    .md-block blockquote { margin: 0.9em 0; padding: 12px 18px; border-left: 2px solid var(--green); border-radius: 0 10px 10px 0; background: rgba(72, 229, 140, 0.065); color: var(--muted); text-align: left; }
+    .md-block blockquote p { font-size: 0.96rem; }
+    .md-block hr { height: 1px; margin: 1.5em 0; border: 0; background: var(--line); }
+    .md-block code { padding: 0.14em 0.38em; border: 1px solid rgba(114, 255, 173, 0.14); border-radius: 6px; background: rgba(72, 229, 140, 0.09); color: #caffdd; font-size: 0.86em; }
+    .md-block pre { margin: 0.9em 0; padding: 15px 17px; overflow-x: auto; border: 1px solid var(--line); border-radius: 11px; background: #020604; color: #d5f4e0; text-align: left; font: 0.82rem/1.7 var(--mono); tab-size: 2; }
+    .md-block pre code { padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; font-size: inherit; }
+    .md-block img { display: block; max-width: 100%; height: auto; margin: 1em auto; border: 1px solid var(--line); border-radius: 12px; }
+    .md-block.is-glow { text-shadow: 0 0 10px var(--glow-color, var(--green)), 0 0 30px var(--glow-color, var(--green)); }
+    .md-block.is-glow pre, .md-block.is-glow code { text-shadow: none; }
+
+    /* Cartões (index.html / GitHub) */
+    .welcome-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 7px; }
+    .link-card {
+      display: flex; flex-direction: column; gap: 9px;
+      min-height: 100%;
+      padding: 22px 22px 19px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: rgba(7, 18, 12, 0.72);
+      color: inherit;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+    .link-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(72, 229, 140, 0.48);
+      background: rgba(10, 29, 18, 0.88);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28), 0 0 30px rgba(72, 229, 140, 0.07);
+    }
+    .link-card .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin: 0;
+      color: var(--green);
+      font: 700 0.66rem/1.4 var(--mono);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .link-card .eyebrow::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+    .link-card h2 { margin: 0; color: var(--text); font-size: 1.09rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; }
+    .link-card .desc { color: var(--muted); font-size: 0.87rem; line-height: 1.62; }
+    .link-card .desc p { margin: 0; }
+    .link-card .desc a { color: var(--green-bright); text-decoration: underline; text-underline-offset: 2px; }
+    .link-card .cta {
+      display: inline-flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: auto; padding-top: 13px;
+      color: var(--green-bright); font-size: 0.79rem; font-weight: 700;
+    }
+    .link-card .cta::after { content: "\2192"; font-size: 1.05em; line-height: 1; transition: transform 0.18s ease; }
+    .link-card.is-external .cta::after { content: "\2197"; }
+    .link-card:hover .cta::after { transform: translate(2px, -2px); }
+
+    /* Carregamento / erro */
+    .status-box { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 260px; padding: 12px 0; justify-content: center; text-align: center; }
+    .status-title { margin: 0; color: var(--text); font-size: 1.15rem; font-weight: 700; letter-spacing: -0.015em; }
+    .status-box p { max-width: 66ch; margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.65; }
+    .status-box .status-detail { color: var(--soft); font: 0.75rem/1.55 var(--mono); overflow-wrap: anywhere; }
+    .status-box .status-files { color: var(--soft); font: 0.68rem/1.6 var(--mono); letter-spacing: 0.02em; }
+    .status-box code { padding: 2px 5px; border: 1px solid var(--line); border-radius: 5px; background: rgba(0, 0, 0, 0.22); color: #caffdd; }
+    .no-script { margin: 24px 0 0; color: var(--muted); font-size: 0.84rem; text-align: center; }
+
+    /* Responsivo */
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 32px, 1120px); }
+      .header-inner { min-height: 64px; gap: 12px; }
+      .nav { gap: 14px; font-size: 0.8rem; flex-wrap: wrap; justify-content: flex-end; }
+      .nav > a:not(.nav-gh) { display: none; }
+      main { align-items: flex-start; padding: 28px 16px 42px; }
+      .welcome-card { padding: 30px 20px 24px; border-radius: 20px; }
+      .welcome-inner { gap: 18px; }
+      .welcome-cards { grid-template-columns: 1fr; }
+      .welcome-kicker { gap: 8px; font-size: 0.63rem; letter-spacing: 0.13em; }
+      .welcome-kicker::before, .welcome-kicker::after { width: 17px; }
+      .md-block h1 { font-size: clamp(2.35rem, 12vw, 3.3rem); }
+      .md-block h2 { font-size: clamp(1.5rem, 7vw, 2rem); }
+      .link-card { padding: 19px 18px 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="Steamcmd JJMA Server — início">
+        <span class="brand-mark" aria-hidden="true">JJ</span>
+        <span>Steamcmd <strong>JJMA</strong> Server</span>
+      </a>
+      <nav class="nav" aria-label="Navegação principal">
+        <a href="https://github.com/JJMAGame/Steamcmd-JJMA-Server/tree/main/projeto-limpo" target="_blank" rel="noopener noreferrer">Recursos</a>
+        <a href="https://github.com/JJMAGame/Steamcmd-JJMA-Server/commits/main/" target="_blank" rel="noopener noreferrer">Atualizações</a>
+        <a href="https://github.com/JJMAGame/Steamcmd-JJMA-Server/blob/main/projeto-limpo/README.md" target="_blank" rel="noopener noreferrer">Instalação</a>
+        <a class="nav-gh" href="https://github.com/JJMAGame/Steamcmd-JJMA-Server" target="_blank" rel="noopener noreferrer">
+          GitHub
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="welcome" aria-label="Boas-vindas">
+      <div class="welcome-card">
+        <div class="welcome-inner" id="welcome-content" aria-live="polite">
+          <p class="loading-line">Carregando boas-vindas…</p>
+        </div>
+        <noscript>
+          <p class="no-script">Ative o JavaScript para carregar o conteúdo de <code>bem-vindo.json</code>.</p>
+        </noscript>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/markdown.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const CONTENT_FILE = 'bem-vindo.json';
+      const contentRoot = document.getElementById('welcome-content');
+      if (!contentRoot) return;
+
+      function isValidColor(value) {
+        if (typeof value !== 'string' || !value.trim()) return false;
+        return Boolean(window.CSS && window.CSS.supports && window.CSS.supports('color', value.trim()));
+      }
+
+      function showError(error) {
+        const box = document.createElement('div');
+        box.className = 'status-box';
+
+        const title = document.createElement('p');
+        title.className = 'status-title';
+        title.textContent = 'Não foi possível carregar o conteúdo';
+
+        const detail = document.createElement('p');
+        detail.className = 'status-detail';
+        detail.textContent = error && error.message ? error.message : String(error);
+
+        const hint = document.createElement('p');
+        if (window.location.protocol === 'file:') {
+          hint.textContent = 'Você abriu o index.html direto do disco. Para testar localmente, execute "python -m http.server 8000" na raiz do repositório e acesse http://localhost:8000/.';
+        } else {
+          hint.textContent = 'Confira se bem-vindo.json está na mesma pasta do index.html e se o JSON é válido.';
+        }
+
+        const files = document.createElement('p');
+        files.className = 'status-files';
+        files.textContent = 'Arquivos necessários: bem-vindo.json e assets/markdown.js';
+
+        box.append(title, detail, hint, files);
+        contentRoot.replaceChildren(box);
+      }
+
+      function renderContent(data) {
+        const welcome = data && data.welcome;
+        if (!welcome || !Array.isArray(welcome.blocks)) {
+          throw new Error('O JSON precisa conter "welcome.blocks" como uma lista.');
+        }
+
+        const markdown = window.SiteMarkdown;
+        const fragment = document.createDocumentFragment();
+        const blocks = [];
+
+        if (typeof welcome.kicker === 'string' && welcome.kicker.trim()) {
+          const kicker = document.createElement('p');
+          kicker.className = 'welcome-kicker';
+          kicker.textContent = welcome.kicker.trim();
+          fragment.appendChild(kicker);
+        }
+
+        for (const block of welcome.blocks) {
+          if (!block || typeof block.markdown !== 'string' || !block.markdown.trim()) continue;
+
+          const container = document.createElement('div');
+          container.className = 'md-block';
+
+          const align = (block.align === 'center' || block.align === 'right') ? block.align : 'left';
+          container.dataset.align = align;
+
+          if (isValidColor(block.color)) {
+            container.style.setProperty('--block-color', block.color.trim());
+          }
+          if (block.glow === true) {
+            container.classList.add('is-glow');
+            const glow = isValidColor(block.glowColor)
+              ? block.glowColor.trim()
+              : (isValidColor(block.color) ? block.color.trim() : '#42e287');
+            container.style.setProperty('--glow-color', glow);
+          }
+
+          container.innerHTML = markdown.render(block.markdown);
+          blocks.push(container);
+        }
+
+        for (const block of blocks) fragment.appendChild(block);
+
+        if (Array.isArray(welcome.cards)) {
+          const grid = document.createElement('div');
+          grid.className = 'welcome-cards';
+
+          for (const card of welcome.cards) {
+            if (!card || typeof card.title !== 'string' || !card.title.trim()) continue;
+            if (typeof card.href !== 'string' || !markdown.isSafeUrl(card.href)) continue;
+
+            const link = document.createElement('a');
+            link.className = 'link-card';
+            link.href = card.href.trim();
+
+            const external = card.external === true || /^https?:\/\//i.test(card.href.trim());
+            if (external) {
+              link.classList.add('is-external');
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+            }
+
+            if (typeof card.eyebrow === 'string' && card.eyebrow.trim()) {
+              const eyebrow = document.createElement('span');
+              eyebrow.className = 'eyebrow';
+              eyebrow.textContent = card.eyebrow.trim();
+              link.appendChild(eyebrow);
+            }
+
+            const title = document.createElement('h2');
+            title.textContent = card.title.trim();
+            link.appendChild(title);
+
+            if (typeof card.description === 'string' && card.description.trim()) {
+              const description = document.createElement('span');
+              description.className = 'desc';
+              description.innerHTML = markdown.renderInline(card.description.trim());
+              link.appendChild(description);
+            }
+
+            if (typeof card.label === 'string' && card.label.trim()) {
+              const cta = document.createElement('span');
+              cta.className = 'cta';
+              cta.textContent = card.label.trim();
+              link.appendChild(cta);
+            }
+
+            grid.appendChild(link);
+          }
+
+          if (grid.children.length) fragment.appendChild(grid);
+        }
+
+        if (!fragment.childNodes.length) {
+          throw new Error('O JSON não tem nenhum bloco de texto ou cartão para mostrar.');
+        }
+
+        if (typeof data.pageTitle === 'string' && data.pageTitle.trim()) {
+          document.title = data.pageTitle.trim();
+        }
+        if (typeof data.metaDescription === 'string' && data.metaDescription.trim()) {
+          const meta = document.querySelector('meta[name="description"]');
+          if (meta) meta.setAttribute('content', data.metaDescription.trim());
+        }
+
+        contentRoot.replaceChildren(fragment);
+      }
+
+      async function loadContent() {
+        if (!window.SiteMarkdown) {
+          showError(new Error('assets/markdown.js não foi carregado.'));
+          return;
+        }
+        try {
+          const response = await fetch(CONTENT_FILE + '?v=' + Date.now(), { cache: 'no-store' });
+          if (!response.ok) {
+            throw new Error('Falha ao ler ' + CONTENT_FILE + ' (HTTP ' + response.status + ').');
+          }
+          let data;
+          try {
+            data = await response.json();
+          } catch (parseError) {
+            throw new Error('JSON inválido em ' + CONTENT_FILE + ': ' + parseError.message);
+          }
+          renderContent(data);
+        } catch (error) {
+          showError(error);
+        }
+      }
+
+      loadContent();
+    })();
+  </script>
+</body>
+</html>

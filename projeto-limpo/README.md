@@ -128,6 +128,37 @@ Os jogadores precisam do GMod, da senha do playtest e do código P2P atual. O `c
 - **Servidor sem mapa/gamemode**: confirme que os arquivos `.example` foram copiados/renomeados e que os valores de RCON do `server.cfg` e `Server.vdf` são iguais.
 - **Sem pop-up P2P**: o watcher só funciona com o `-condebug` (já presente nos scripts) e dentro de 10 minutos após iniciar.
 
+## Página do projeto (GitHub Pages)
+
+A raiz do repositório tem a página em `index.html`, com o cabeçalho e um container de boas-vindas em preto e verde. Os textos exibidos ficam em `bem-vindo.json` e são renderizados por `assets/markdown.js`, um renderizador Markdown local sem dependências externas.
+
+Para testar localmente, use a extensão **Live Server** do VS Code (botão direito no `index.html` → **Open with Live Server**) ou rode `python -m http.server 8000` na raiz do repositório e abra `http://localhost:8000/`. Os dois servem por HTTP, então o `bem-vindo.json` é carregado. Abrir `index.html` direto pelo disco (`file://`) não carrega o JSON por restrição do navegador. Para publicar: GitHub → **Settings** → **Pages** → **Deploy from a branch** → branch **main** → pasta **/(root)**. O endereço padrão fica `https://jjmagame.github.io/Steamcmd-JJMA-Server/`.
+
+### Editando os textos em `bem-vindo.json`
+
+- **`pageTitle`**: título da aba. **`metaDescription`**: descrição usada pela busca/compartilhamento.
+- **`welcome.kicker`**: texto pequeno acima do título, com as linhas decorativas.
+- **`welcome.blocks`**: lista de blocos de texto. Cada bloco aceita:
+  - `markdown`: texto em Markdown — títulos (`#` a `######`), **negrito**, *itálico*, código inline, texto riscado, links `[texto](https://...)`, imagens, listas com `- ` ou `1. `, citações com `> `, blocos de código cercados por três crases e linha horizontal `---`. Cada quebra de linha vira uma quebra visual. HTML digitado no Markdown aparece como texto, não é interpretado; tabelas não são suportadas.
+  - `align`: `"left"` (padrão), `"center"` ou `"right"`.
+  - `color`: cor do texto; aceita cores CSS como `#a9c8b5`, `rgb(170, 200, 190)` ou `hsl(...)`.
+  - `glow`: `true` liga o brilho de neon; `false` desliga. **`glowColor`** define a cor do brilho (opcional).
+- **`welcome.cards`**: os cartões abaixo do texto (`index.html` e GitHub). Campos: `eyebrow` (rótulo pequeno), `title`, `description` (aceita Markdown inline, como **negrito** e links), `label` (texto do convite) e `href`. `href` pode ser um caminho relativo (como `index.html`) ou um endereço HTTPS. Use `"external": true` ou um `href` começando com `https://` para abrir em outra aba.
+
+Exemplo de bloco:
+
+```json
+{
+  "markdown": "## Título\nTexto com **negrito** e [link](https://exemplo.com).",
+  "align": "center",
+  "color": "#a9c8b5",
+  "glow": true,
+  "glowColor": "#42e287"
+}
+```
+
+Use JSON estrito: chaves e textos entre aspas duplas, vírgulas entre itens, sem vírgula sobrando antes de `}` ou `]`. Para várias linhas dentro de uma string, use `\n`; para parágrafos separados, `\n\n` ou um bloco para cada parágrafo. Depois de editar, faça commit/push. Para mudar o tema (fundo, verde, fontes) ou o cabeçalho, edite o CSS e o HTML no `index.html`; evite apagar `id="welcome-content"` e os scripts do final. Os links do cabeçalho (Recursos, Atualizações, Instalação e GitHub) apontam para o GitHub e podem ser alterados no bloco `<header>`.
+
 ## Observações
 
 - Este projeto foi montado para Windows; os `.exe`, `.dll` e VPKs do GMod não estão aqui.
