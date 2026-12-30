@@ -1,0 +1,64 @@
+# ============================================================
+# Projeto - versao limpa.
+# Nao versionar segredos, logs, jogadores ou conteudo de jogo.
+# ============================================================
+
+# --- Segredos configurados localmente (use os .example) ---
+conectar.txt
+*.log
+*.bak
+/logs/
+
+# --- Tudo dentro de garrysmod fica fora, exceto os modelos e os presets ---
+garrysmod/*
+!garrysmod/cfg/
+!garrysmod/settings/
+!garrysmod/data/
+
+garrysmod/cfg/*
+!garrysmod/cfg/server.cfg.example
+
+garrysmod/settings/*
+!garrysmod/settings/users.txt.example
+
+garrysmod/data/*
+!garrysmod/data/ca_camsdata/
+!garrysmod/data/ca_camsdata/**
+
+# --- Janela do srcds: apenas o modelo ---
+platform/config/*
+!platform/config/Server.vdf.example
+platform/bin/
+
+# --- Instalacao do servidor / Steam / cache / conteudo licenciado ---
+/bin/
+/config/
+/steam_cache/
+/userdata/
+/appcache/
+/depotcache/
+/steamapps/
+/package/
+/public/
+/siteserverui/
+/steam_appid.txt
+
+# --- Binarios, midia, bibliotecas e dumps ---
+*.exe
+*.dll
+*.vpk
+*.gma
+*.bin
+*.bsp
+*.mdl
+*.vvd
+*.vtx
+*.vtf
+*.mp3
+*.ogg
+*.wav
+*.old
+*.delete
+*.mdmp
+*.tmp
+*.sync_tmp

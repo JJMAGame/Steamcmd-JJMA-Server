@@ -9,8 +9,11 @@ Uso de teste (imprime a lista no terminal, sem abrir janela):
     python mods_gui.py --list
 
 A lista mostra Nome, Tipo e Peso de cada addon presente no cache do Workshop.
-O botao "Atualizar / baixar addons" executa o baixar_addons.bat com /sem-pausa,
-que baixa/atualiza a colecao e sincroniza os mapas/gamemodes da GUI.
+Ha dois modos de atualizacao:
+- "Baixar / atualizar (sem apagar)": baixa/atualiza a colecao e sincroniza a GUI.
+- "Baixar, atualizar e limpar": alem disso, apaga do cache os addons que nao
+  estao mais na colecao do Steam (via limpar_addons_ausentes.py).
+Os dois executam o baixar_addons.bat com /sem-pausa; o segundo adiciona /limpar.
 """
 
 from __future__ import annotations
@@ -26,9 +29,16 @@ import threading
 import tkinter as tk
 from tkinter import messagebox, ttk
 
+try:
+    from limpar_addons_ausentes import read_log_text
+except ImportError:
+    def read_log_text(path):
+        return path.read_text(encoding="utf-8", errors="replace")
+
 GMOD_DIR = pathlib.Path(__file__).resolve().parent
 CACHE_DIR = GMOD_DIR / "steam_cache" / "content" / "4000"
 UPDATER_BAT = GMOD_DIR / "baixar_addons.bat"
+UPDATE_LOG = GMOD_DIR / "garrysmod" / "data" / "workshop_download_last.log"
 COLLECTION_ID = "3856406780"
 COLLECTION_NAME = "Pill Caos"
 
@@ -320,6 +330,16 @@ class ModsWindow:
             foreground=[("disabled", "#eff6ff")],
         )
         style.configure(
+            "Danger.TButton",
+            background="#dc2626", foreground="#ffffff",
+            font=("Segoe UI", 10, "bold"), padding=(16, 10), borderwidth=0,
+        )
+        style.map(
+            "Danger.TButton",
+            background=[("active", "#b91c1c"), ("disabled", "#fca5a5")],
+            foreground=[("disabled", "#fef2f2")],
+        )
+        style.configure(
             "Secondary.TButton",
             background="#e2e8f0", foreground=TEXT,
             font=("Segoe UI", 10), padding=(14, 10), borderwidth=0,
@@ -380,11 +400,18 @@ class ModsWindow:
 
         self.update_btn = ttk.Button(
             button_row,
-            text="Atualizar / baixar addons",
+            text="Baixar / atualizar (sem apagar)",
             style="Primary.TButton",
             command=self._on_update,
         )
         self.update_btn.pack(side="left")
+        self.clean_update_btn = ttk.Button(
+            button_row,
+            text="Baixar, atualizar e limpar",
+            style="Danger.TButton",
+            command=self._on_update_and_clean,
+        )
+        self.clean_update_btn.pack(side="left", padx=(10, 0))
         self.reload_btn = ttk.Button(
             button_row,
             text="Recarregar lista",
@@ -399,13 +426,14 @@ class ModsWindow:
 
         ttk.Label(
             footer,
-            text="Feche o servidor antes de atualizar os addons. A lista vem do cache do Workshop.",
+            text="Feche o servidor antes de atualizar. O modo 'limpar' apaga addons que não estão mais na coleção do Steam.",
             style="Status.TLabel",
         ).pack(anchor="w", pady=(12, 3))
         self.status_var = tk.StringVar(value="Pronto.")
         ttk.Label(footer, textvariable=self.status_var, style="Status.TLabel").pack(anchor="w")
 
         self.update_btn.configure(state="disabled")
+        self.clean_update_btn.configure(state="disabled")
         self.reload_btn.configure(state="disabled")
 
     # -- estado -------------------------------------------------------------
@@ -414,6 +442,7 @@ class ModsWindow:
         self.busy = busy
         state = "disabled" if busy else "normal"
         self.update_btn.configure(state=state)
+        self.clean_update_btn.configure(state=state)
         self.reload_btn.configure(state=state)
         if busy:
             if not self.progress.winfo_manager():
@@ -444,7 +473,7 @@ class ModsWindow:
                 self.status_var.set("Lista carregada.")
             else:
                 self.status_var.set(
-                    "Nenhum addon encontrado. Use Atualizar / baixar addons."
+                    "Nenhum addon encontrado. Use Baixar / atualizar."
                 )
         elif kind == "scan_error":
             self._set_busy(False)
@@ -455,19 +484,33 @@ class ModsWindow:
                 parent=self.root,
             )
         elif kind == "update_done":
-            returncode, output = payload
+            returncode, output, limpar = payload
             if returncode == 0:
-                self.status_var.set("Atualização concluída. Recarregando a lista...")
+                if limpar:
+                    self.status_var.set(
+                        "Atualização e limpeza concluídas. Recarregando a lista..."
+                    )
+                else:
+                    self.status_var.set("Atualização concluída. Recarregando a lista...")
                 self._begin_scan(force=True)
             else:
                 self._set_busy(False)
                 self.status_var.set("Falha ao atualizar os addons.")
                 tail = _tail_text(output)
-                detail = f"\n\n{tail}" if tail else ""
+                if tail:
+                    message = (
+                        "Não foi possível atualizar os addons. Veja as mensagens abaixo."
+                        + "\n\n" + tail
+                    )
+                else:
+                    message = (
+                        "Não foi possível atualizar os addons "
+                        f"(código de saída {returncode}).\n\n"
+                        "Nenhuma mensagem foi capturada no log do atualizador."
+                    )
                 messagebox.showerror(
                     "Mods do Servidor",
-                    "Não foi possível atualizar os addons. Veja as mensagens abaixo."
-                    + detail,
+                    message,
                     parent=self.root,
                 )
         elif kind == "update_error":
@@ -547,6 +590,23 @@ class ModsWindow:
         self._begin_scan()
 
     def _on_update(self):
+        self._start_update(limpar=False)
+
+    def _on_update_and_clean(self):
+        if self.busy:
+            return
+        confirmed = messagebox.askyesno(
+            "Baixar, atualizar e limpar",
+            "Isso vai baixar/atualizar a coleção e depois APAGAR do cache local "
+            "os addons que não estão mais na coleção do Steam.\n\n"
+            "Mapas e gamemodes extraídos desses addons também serão removidos. "
+            "O servidor precisa estar fechado.\n\nContinuar?",
+            parent=self.root,
+        )
+        if confirmed:
+            self._start_update(limpar=True)
+
+    def _start_update(self, limpar):
         if self.busy:
             return
         if not UPDATER_BAT.is_file():
@@ -564,27 +624,35 @@ class ModsWindow:
             )
             return
         self._set_busy(True)
-        self.status_var.set(
-            "Atualizando e baixando addons... aguarde; isso pode levar alguns minutos."
-        )
-        self._start_worker(self._update_job)
+        if limpar:
+            self.status_var.set(
+                "Baixando/atualizando e limpando addons ausentes... "
+                "aguarde na janela do atualizador."
+            )
+        else:
+            self.status_var.set(
+                "Atualizando e baixando addons... aguarde na janela do atualizador."
+            )
+        self._start_worker(lambda: self._update_job(limpar))
         self.root.update_idletasks()
 
-    def _update_job(self):
+    def _update_job(self, limpar):
         try:
-            flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+            args = ["cmd.exe", "/c", str(UPDATER_BAT), "/sem-pausa"]
+            if limpar:
+                args.append("/limpar")
             proc = subprocess.run(
-                ["cmd.exe", "/c", str(UPDATER_BAT), "/sem-pausa"],
+                args,
                 cwd=str(GMOD_DIR),
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                creationflags=flags,
+                creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0),
             )
-            self.queue.put(("update_done", (proc.returncode, proc.stdout or "")))
+            try:
+                output = read_log_text(UPDATE_LOG)
+            except OSError:
+                output = ""
+            self.queue.put(
+                ("update_done", (proc.returncode, output, limpar))
+            )
         except Exception as exc:
             self.queue.put(("update_error", str(exc)))
 

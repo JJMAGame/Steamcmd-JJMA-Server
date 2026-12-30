@@ -28,9 +28,10 @@ O caminho de instalação pode ser outro; os scripts usam caminhos relativos à 
 | `iniciar_servidor.bat` + `iniciar_servidor.ps1` | Menu gráfico: Interface, Console, Baixar/atualizar addons, Mods do servidor e Cancelar. |
 | `start.bat` | Inicia o servidor no **Console** interativo, com o watcher P2P. |
 | `start_ui.bat` | Inicia o servidor pela **Interface** gráfica do `srcds`, com o watcher P2P. |
-| `baixar_addons.bat` | Baixa/atualiza a coleção do Workshop e sincroniza mapas/gamemodes para a GUI. Aceita `/sem-pausa` para uso pela interface. |
+| `baixar_addons.bat` | Baixa/atualiza a coleção do Workshop e sincroniza mapas/gamemodes para a GUI. Aceita `/sem-pausa` e `/limpar` (remove do cache addons que saíram da coleção). |
+| `limpar_addons_ausentes.py` | Lê o log de saída do downloader (`garrysmod\data\workshop_download_last.log`), valida a contagem e apaga do cache apenas os addons que não estão mais na coleção. |
 | `mods_do_servidor.bat` | Abre a interface de mods (usa `pythonw`, sem console). |
-| `mods_gui.py` | Interface gráfica de mods: lista Nome, Tipo e Peso, com botões Atualizar / baixar addons e Recarregar lista. |
+| `mods_gui.py` | Interface gráfica de mods: lista Nome, Tipo e Peso, com dois modos de atualização (sem apagar e baixar/atualizar/limpar) e Recarregar lista. |
 | `p2p_watcher.ps1` | Lê o `console.log`, grava o comando P2P em `conectar.txt` e abre o pop-up. |
 | `p2p_popup.ps1` | Pop-up com o comando pronto, botões Copiar e Fechar. |
 | `sincronizar_gui.py` | Detecta e extrai mapas (`.bsp`/`.nav`) e gamemodes do cache do Workshop para a GUI. |
@@ -79,17 +80,21 @@ O diálogo do `srcds` lista os mapas e gamemodes encontrados nas pastas locais. 
 - não altera os mapas/gamemodes base (`gm_construct`, `gm_flatgrass`, `base`, `sandbox`, `terrortown`);
 - em conflito com um arquivo local não gerenciado, mantém o local e emite aviso.
 
-O `baixar_addons.bat` chama o sincronizador automaticamente depois do download. **Feche o servidor antes de atualizar os addons.**
+O `baixar_addons.bat` chama o sincronizador automaticamente depois do download. No modo `/limpar`, chama também o `limpar_addons_ausentes.py` antes do sincronizador. A saída do downloader é gravada em `garrysmod\data\workshop_download_last.log` (ignorado pelo Git); o modo `/limpar` usa esse log para validar a coleção. **Feche o servidor antes de atualizar os addons.**
+
+> A atualização pela interface abre uma janela de console do atualizador (necessária para o `srcds_console.exe` funcionar). Aguarde a operação terminar e a janela fechar; a interface fica ocupada até lá.
 
 ## Interface de mods
 
 Abra `iniciar_servidor.bat` → **Mods do servidor (lista de addons)**, ou execute `mods_do_servidor.bat`.
 
-- Lista os addons presentes no cache do Workshop com **Nome**, **Tipo** e **Peso** (tamanho em disco do cache de cada addon). No projeto original são 34 addons, totalizando cerca de 2,80 GB.
+- Lista os addons presentes no cache do Workshop com **Nome**, **Tipo** e **Peso** (tamanho em disco do cache de cada addon). A quantidade e o peso total mudam conforme a coleção atual.
 - Clique nos cabeçalhos **Nome**, **Tipo** ou **Peso** para ordenar a lista.
-- **Atualizar / baixar addons** executa `baixar_addons.bat /sem-pausa`: baixa/atualiza a coleção, sincroniza mapas/gamemodes e depois recarrega a lista. O servidor precisa estar fechado; se houver um `srcds` rodando, a interface avisa e não inicia.
+- **Baixar / atualizar (sem apagar)** executa `baixar_addons.bat /sem-pausa`: baixa/atualiza a coleção, sincroniza mapas/gamemodes e depois recarrega a lista. Não remove nenhum addon do cache.
+- **Baixar, atualizar e limpar** pede confirmação e executa o mesmo download com `/limpar`. Depois de o downloader terminar, o `limpar_addons_ausentes.py` lê do log de saída (`garrysmod\data\workshop_download_last.log`) os IDs que a coleção informou, valida a contagem e apaga apenas as pastas numéricas de `steam_cache\content\4000` que não estão mais na coleção. Em seguida o sincronizador retira os mapas/gamemodes extraídos que vieram desses addons.
 - **Recarregar lista** apenas relê o cache sem baixar nada.
-- **A interface não possui botão Remover.** A build pública do GMod monta a coleção inteira; remover um addon individual exige retirá-lo da coleção no Steam (ou usar uma build com suporte a lista individual de IDs, atualmente em preview).
+- **A interface não possui botão Remover.** A build pública do GMod monta a coleção inteira; remover um addon individual exige retirá-lo da coleção no Steam (ou usar uma build com suporte a lista individual de IDs, atualmente em preview). O botão **Baixar, atualizar e limpar** só apaga addons que já saíram da coleção.
+- A limpeza não apaga addons que continuam na coleção, mapas/gamemodes base, configurações ou dados locais. Se o download falhar ou a lista da coleção não for validada, o helper aborta sem remover nada.
 - O primeiro carregamento pode levar alguns segundos, pois lê (e descompacta os antigos `legacy.bin`) para descobrir nome e tipo de cada addon.
 
 ## P2P
@@ -118,6 +123,7 @@ Os jogadores precisam do GMod, da senha do playtest e do código P2P atual. O `c
 - **Mapas/gamemodes novos não aparecem na GUI**: rode `baixar_addons.bat` com o servidor fechado e veja se a sincronização terminou sem erro. Os arquivos finais ficam em `garrysmod\maps` e `garrysmod\gamemodes`.
 - **A lista de mods demora para abrir**: o primeiro carregamento lê/descompacta addons antigos do cache; isso é normal e leva alguns segundos.
 - **A interface de mods não abre**: execute `mods_do_servidor.bat` em um terminal para ver a mensagem; confirme que o Python tem Tkinter.
+- **O modo limpar não removeu nada**: ele exige que o log de saída da execução atual (`garrysmod\data\workshop_download_last.log`) contenha a lista completa e coerente da coleção. Se o download falhar ou o log estiver incompleto, aborta sem apagar. Para simular sem apagar, execute `python limpar_addons_ausentes.py --dry-run`.
 - **Gamemode novo não é detectado**: ele precisa ter a pasta `gamemodes\<nome>\` e o metadado `gamemodes\<nome>\<nome>.txt` dentro do addon.
 - **Servidor sem mapa/gamemode**: confirme que os arquivos `.example` foram copiados/renomeados e que os valores de RCON do `server.cfg` e `Server.vdf` são iguais.
 - **Sem pop-up P2P**: o watcher só funciona com o `-condebug` (já presente nos scripts) e dentro de 10 minutos após iniciar.
